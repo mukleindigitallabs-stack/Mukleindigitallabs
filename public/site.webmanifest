@@ -1,0 +1,24 @@
+{
+  "name": "Muklein Digital Labs Limited",
+  "short_name": "Muklein",
+  "description": "Ideas into digital products.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7fafc",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "/assets/aistudio/MUKLEIN_Digital_Labs_Tech_Emblem__1__cca225cf.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

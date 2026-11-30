@@ -1,0 +1,6 @@
+{
+  "name": "Muklein Digital Labs",
+  "description": "Muklein Digital Labs Limited — Software, IT & AI Solutions. Ideas into digital products.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

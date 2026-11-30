@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102a43" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('muklein-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>Muklein Digital Labs | Ideas into digital products</title>
+    <meta
+      name="description"
+      content="Muklein Digital Labs Limited is a Uganda-based technology company building websites, mobile apps, custom software, business systems, and practical automation."
+    />
+    <meta property="og:title" content="Muklein Digital Labs Limited | Software, IT & AI Solutions" />
+    <meta
+      property="og:description"
+      content="Muklein Digital Labs Limited is a Uganda-based technology company building websites, mobile apps, custom software, business systems, and practical automation."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Muklein Digital Labs Limited" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Muklein Digital Labs Limited | Software, IT & AI Solutions" />
+    <meta
+      name="twitter:description"
+      content="Muklein Digital Labs Limited is a Uganda-based technology company building websites, mobile apps, custom software, business systems, and practical automation."
+    />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="icon"
+      href="/assets/aistudio/MUKLEIN_Digital_Labs_Tech_Emblem__1__cca225cf.png"
+      type="image/png"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
