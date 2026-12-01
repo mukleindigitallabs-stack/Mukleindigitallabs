@@ -17,6 +17,7 @@ import {
   PROJECTS,
   RouteKey,
   SERVICES,
+  STUDIO_VIDEOS,
 } from '../data/siteContent';
 import { BrandMark } from '../components/BrandMark';
 import {
@@ -25,6 +26,7 @@ import {
   ServiceIcon,
   WhatsAppCtaBanner,
 } from '../components/SharedBlocks';
+import { StudioVideoFrame } from '../components/StudioVideoShowcase';
 
 interface NavProps {
   onNavigate: (route: RouteKey) => void;
@@ -139,6 +141,23 @@ export function ServicesPage({ onNavigate }: NavProps) {
       </section>
 
       <section className="py-16 bg-white/78 dark:bg-[#07131f]/72">
+        <div className="max-w-[1180px] mx-auto px-6 space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <StudioVideoFrame
+              video={STUDIO_VIDEOS[1]}
+              compact
+              className="aspect-video w-full"
+            />
+            <StudioVideoFrame
+              video={STUDIO_VIDEOS[2]}
+              compact
+              className="aspect-video w-full"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-[#f8fafc]/76 dark:bg-[#0b1b2b]/70 border-t border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-[1180px] mx-auto px-6">
           <WhatsAppCtaBanner
             title="Ready to shape an idea?"
@@ -215,6 +234,19 @@ export function WorkPage({ onNavigate }: NavProps) {
             ))}
           </div>
 
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <StudioVideoFrame
+              video={STUDIO_VIDEOS[0]}
+              compact
+              className="aspect-video w-full"
+            />
+            <StudioVideoFrame
+              video={STUDIO_VIDEOS[2]}
+              compact
+              className="aspect-video w-full"
+            />
+          </div>
+
           <div className="mt-8 p-4 rounded-xl bg-[#f8fafc] dark:bg-[#0b1b2b] border border-slate-200 dark:border-slate-800 text-xs text-[#475569] dark:text-slate-300">
             These are product initiatives, not published client case studies. Interface artwork is illustrative; request a demonstration or approved project materials for current implementation details.
           </div>
@@ -272,13 +304,21 @@ export function ProcessPage({ onNavigate }: NavProps) {
             ))}
           </div>
 
-          <div className="mt-10 max-w-3xl bg-[#f8fafc] dark:bg-[#0d2033] border border-slate-200 dark:border-slate-800 rounded-2xl p-7">
-            <h3 className="font-display text-lg font-bold text-[#0f2942] dark:text-white mb-2">
-              How long does a project take?
-            </h3>
-            <p className="text-sm md:text-base text-[#475569] dark:text-slate-300 leading-relaxed">
-              Some projects may take around a week; timing depends on scope and requirements. We will agree on a realistic timeline before work starts.
-            </p>
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-6 items-center">
+            <div className="bg-[#f8fafc] dark:bg-[#0d2033] border border-slate-200 dark:border-slate-800 rounded-2xl p-7">
+              <h3 className="font-display text-lg font-bold text-[#0f2942] dark:text-white mb-2">
+                How long does a project take?
+              </h3>
+              <p className="text-sm md:text-base text-[#475569] dark:text-slate-300 leading-relaxed">
+                Some projects may take around a week; timing depends on scope and requirements. We will agree on a realistic timeline before work starts.
+              </p>
+            </div>
+
+            <StudioVideoFrame
+              video={STUDIO_VIDEOS[3]}
+              compact
+              className="aspect-video w-full"
+            />
           </div>
         </div>
       </section>

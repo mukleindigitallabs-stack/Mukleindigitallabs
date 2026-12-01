@@ -51,17 +51,24 @@ const _pointer = new THREE.Vector2();
 const _targetCamPos = new THREE.Vector3();
 const _targetOrbit = new THREE.Vector3();
 
+let _cachedSoftwareGl: boolean | null = null;
 function detectSoftwareWebGL(): boolean {
+  if (_cachedSoftwareGl !== null) return _cachedSoftwareGl;
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2');
-    if (!gl) return true;
+    if (!gl) {
+      _cachedSoftwareGl = true;
+      return true;
+    }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param) || '');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    _cachedSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    return _cachedSoftwareGl;
   } catch {
+    _cachedSoftwareGl = true;
     return true;
   }
 }
@@ -69,6 +76,7 @@ function detectSoftwareWebGL(): boolean {
 interface MukleinSceneCanvasProps {
   theme: ThemeMode;
   activePreset: CameraPresetKey;
+  active?: boolean;
   onPresetChange: (preset: CameraPresetKey) => void;
   onExploreServices: () => void;
 }
@@ -76,6 +84,7 @@ interface MukleinSceneCanvasProps {
 export function MukleinSceneCanvas({
   theme,
   activePreset,
+  active = true,
   onPresetChange,
   onExploreServices,
 }: MukleinSceneCanvasProps) {
@@ -109,6 +118,16 @@ export function MukleinSceneCanvas({
 
   const themeRef = useRef<ThemeMode>(theme);
   themeRef.current = theme;
+
+  const activePropRef = useRef<boolean>(active);
+  activePropRef.current = active;
+  const resumeLoopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (active) {
+      resumeLoopRef.current?.();
+    }
+  }, [active]);
 
   // Apply theme changes live to Three.js studio scene without recreating WebGL context
   useEffect(() => {
@@ -321,22 +340,33 @@ export function MukleinSceneCanvas({
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
+    let resizeRafId = 0;
     const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || 640;
-      const h = container.clientHeight || 480;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      needsStaticRedraw = true;
+      if (resizeRafId) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = 0;
+        if (!container || disposed) return;
+        const w = container.clientWidth || 640;
+        const h = container.clientHeight || 480;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        needsStaticRedraw = true;
+      });
     };
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
 
     let disposed = false;
+    let inViewport = true;
+    let loopRunning = false;
     let frameId = 0;
     let currentExplode = explodeTargetRef.current;
     const clock = new THREE.Clock();
+
+    function shouldAnimate(): boolean {
+      return !disposed && inViewport && !document.hidden && activePropRef.current;
+    }
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -347,8 +377,9 @@ export function MukleinSceneCanvas({
         return;
       }
       const poll = () => {
-        if (disposed) {
+        if (disposed || !shouldAnimate()) {
           gl.deleteSync(sync);
+          loopRunning = false;
           return;
         }
         const state = gl.getSyncParameter(sync, gl.SYNC_STATUS);
@@ -363,7 +394,11 @@ export function MukleinSceneCanvas({
     }
 
     function tick() {
-      if (disposed) return;
+      if (!shouldAnimate()) {
+        loopRunning = false;
+        return;
+      }
+      loopRunning = true;
       const delta = Math.min(clock.getDelta(), 0.05);
 
       const targetExplode = explodeTargetRef.current;
@@ -407,14 +442,46 @@ export function MukleinSceneCanvas({
       }
     }
 
-    tick();
+    const startOrResumeLoop = () => {
+      if (!loopRunning && shouldAnimate()) {
+        clock.getDelta();
+        loopRunning = true;
+        tick();
+      }
+    };
+    resumeLoopRef.current = startOrResumeLoop;
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        inViewport = entries.some((entry) => entry.isIntersecting);
+        if (inViewport) {
+          startOrResumeLoop();
+        }
+      },
+      { threshold: 0.02 }
+    );
+    intersectionObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        startOrResumeLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    startOrResumeLoop();
 
     return () => {
       disposed = true;
+      loopRunning = false;
+      resumeLoopRef.current = null;
       sceneHandlesRef.current = null;
       cancelAnimationFrame(frameId);
+      cancelAnimationFrame(resizeRafId);
       clearTimeout(frameId);
       resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       controls.removeEventListener('start', onControlStart);
       controls.dispose();
       renderer.domElement.removeEventListener('pointermove', onPointerMove);

@@ -19,7 +19,6 @@ import {
   TermsPage,
   WorkPage,
 } from './pages/InnerPages';
-import { DebugReportPage } from './pages/DebugReportPage';
 import { ThemeMode } from './three/MukleinSceneCanvas';
 
 function getInitialTheme(): ThemeMode {
@@ -42,6 +41,7 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    root.style.colorScheme = theme;
     try {
       localStorage.setItem('muklein-theme', theme);
     } catch {
@@ -101,8 +101,6 @@ export default function App() {
         return <PrivacyPage onNavigate={navigate} />;
       case 'terms':
         return <TermsPage onNavigate={navigate} />;
-      case 'debug-report':
-        return <DebugReportPage onNavigate={navigate} />;
       case '404':
       default:
         return <NotFoundPage onNavigate={navigate} />;

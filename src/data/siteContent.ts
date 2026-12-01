@@ -9,7 +9,6 @@ export type RouteKey =
   | 'contact'
   | 'privacy'
   | 'terms'
-  | 'debug-report'
   | '404';
 
 export interface RouteMeta {
@@ -128,13 +127,6 @@ export const ROUTES: Record<RouteKey, RouteMeta> = {
     description:
       'Terms governing use of the Muklein Digital Labs website and information about separate project agreements.',
   },
-  'debug-report': {
-    key: 'debug-report',
-    path: '/debug-report',
-    title: 'Site Debug Report & Static Assets | Muklein Digital Labs',
-    description:
-      'Audit of bugs identified and resolved in the Muklein Digital Labs static website package, with downloadable repaired assets.',
-  },
   '404': {
     key: '404',
     path: '/404',
@@ -167,7 +159,6 @@ export function resolveRouteFromPath(pathname: string): RouteKey {
     '/privacy.html': 'privacy',
     '/terms': 'terms',
     '/terms.html': 'terms',
-    '/debug-report': 'debug-report',
     '/404': '404',
     '/404.html': '404',
   };
@@ -447,61 +438,51 @@ export const FAQS = [
   },
 ];
 
-export interface DebugIssue {
-  id: string;
-  severity: 'Critical' | 'Accessibility' | 'SEO & Meta' | 'Content';
-  file: string;
-  issue: string;
-  fix: string;
+export interface StudioVideoItem {
+  id: 'reveal' | 'brand-editor' | 'threejs-code' | 'desk-assembly';
+  number: string;
+  label: string;
+  title: string;
+  caption: string;
+  src: string;
 }
 
-export const DEBUG_ISSUES: DebugIssue[] = [
+export const STUDIO_VIDEOS: StudioVideoItem[] = [
   {
-    id: 'missing-assets',
-    severity: 'Critical',
-    file: 'assets/site.css, assets/site.js, assets/brand.svg',
-    issue:
-      'All 11 HTML pages and site.webmanifest referenced these three asset files, but none of them were present in the site bundle. As a result, #site-header and #site-footer rendered blank, all layout/styling failed, and the favicon broke.',
-    fix: 'Created /assets/brand.svg, /assets/site.css, and /assets/site.js with complete responsive styles, accessible header/mobile drawer, footer, fail-open scroll reveals, and form handling.',
+    id: 'reveal',
+    number: '01',
+    label: 'Studio Showcase',
+    title: 'Multi-Display Digital Architecture',
+    caption:
+      'Cinematic multi-screen studio reveal illustrating software engineering, visual interfaces, and system scale.',
+    src: '/assets/aistudio/MUKLEIN_DIGITAL_LABS_website_reveal_7199cc6e_cf63dfb7.mp4',
   },
   {
-    id: 'whatsapp-form',
-    severity: 'Critical',
-    file: 'contact.html (#whatsapp-form)',
-    issue:
-      'Without site.js, submitting #whatsapp-form triggered a native GET reload instead of validating inputs and opening WhatsApp. Relying solely on window.open also gets blocked in sandboxed iframes.',
-    fix: 'Implemented client-side email/field validation, whitespace trimming, formatted message generation, and an inline confirmation card with a direct WhatsApp anchor link.',
+    id: 'brand-editor',
+    number: '02',
+    label: 'Engineering Flow',
+    title: 'From Brand Concept to Production Code',
+    caption:
+      'Transitioning seamlessly from brand vision into structured application code inside the development environment.',
+    src: '/assets/aistudio/Code_editor_displaying_brand_ani__b316e77d_28956517.mp4',
   },
   {
-    id: 'contrast-wcag',
-    severity: 'Accessibility',
-    file: 'contact.html',
-    issue:
-      'Helper text "We aim to respond to enquiries within 24 hours." used inline color:#8293a0 on a #ffffff background (~3.1:1 contrast ratio), failing WCAG AA 4.5:1 legibility for 11px text.',
-    fix: 'Replaced low-contrast muted hex values with accessible slate text (>= 6.1:1 contrast ratio on white and #f8fafc surfaces).',
+    id: 'threejs-code',
+    number: '03',
+    label: 'Three.js & WebGL',
+    title: 'Real-Time 3D Interactive Programming',
+    caption:
+      'Live Three.js WebGL development rendering interactive 3D geometry and smooth browser experiences.',
+    src: '/assets/aistudio/Code_typed_in_editor_ffa7e5de_11ee1296.mp4',
   },
   {
-    id: 'font-loading',
-    severity: 'Content',
-    file: 'index.html, work.html',
-    issue:
-      'Cards specified inline style="font:800 16px Manrope", but Manrope was never imported via Google Fonts or @font-face, causing a silent fallback to system fonts.',
-    fix: 'Added Manrope and Plus Jakarta Sans font imports in index.html and paired them consistently across headings and body prose.',
-  },
-  {
-    id: 'grammar-about',
-    severity: 'Content',
-    file: 'about.html',
-    issue:
-      'Lead copy read "an Uganda-based technology company" (article mismatch before consonant /j/ sound), inconsistent with index.html ("a Uganda-based").',
-    fix: 'Corrected to "a Uganda-based technology company" across all pages.',
-  },
-  {
-    id: 'meta-gaps',
-    severity: 'SEO & Meta',
-    file: '404.html, privacy.html, terms.html, index.html',
-    issue:
-      '404.html lacked site.webmanifest and meta description; privacy.html, terms.html, and 404.html lacked Open Graph title/description and Twitter card metadata; index.html omitted color-scheme.',
-    fix: 'Unified meta tags, color-scheme, Open Graph, Twitter cards, and webmanifest links across all routes, and updated site.webmanifest start_url/scope.',
+    id: 'desk-assembly',
+    number: '04',
+    label: 'Product Assembly',
+    title: 'Cohesive Web, Mobile & Hardware Delivery',
+    caption:
+      'Web applications, mobile experiences, and everyday studio tools assembling into a unified product workflow.',
+    src: '/assets/aistudio/Workspace_objects_assemble_on_desk_3057740d_fbe1276c.mp4',
   },
 ];
+

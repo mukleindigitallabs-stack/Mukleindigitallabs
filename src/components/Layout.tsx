@@ -8,9 +8,12 @@ import {
   Phone,
   MessageCircle,
   Mail,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { SiteBackdrop } from './SiteBackdrop';
+import { ScrollProgressBar } from './ScrollProgressBar';
 import { CONTACT_INFO, RouteKey } from '../data/siteContent';
 import { ThemeMode } from '../three/MukleinSceneCanvas';
 
@@ -38,6 +41,9 @@ export function Layout({
   children,
 }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
+  const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -62,8 +68,36 @@ export function Layout({
     onNavigate(route);
   };
 
+  const handleNewsletterSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = newsletterEmail.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setNewsletterError('Please enter a valid email address.');
+      setSubscribedEmail(null);
+      return;
+    }
+
+    try {
+      const storageKey = 'muklein-newsletter-emails';
+      const raw = localStorage.getItem(storageKey);
+      const parsed: string[] = raw ? JSON.parse(raw) : [];
+      if (!parsed.includes(trimmed)) {
+        parsed.push(trimmed);
+        localStorage.setItem(storageKey, JSON.stringify(parsed));
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    setNewsletterError(null);
+    setSubscribedEmail(trimmed);
+    setNewsletterEmail('');
+  };
+
   return (
     <div className="relative min-h-screen flex flex-col text-[#0f2942] dark:text-slate-100 transition-colors duration-200">
+      <ScrollProgressBar currentRoute={currentRoute} />
       <SiteBackdrop />
 
       <a
@@ -74,7 +108,7 @@ export function Layout({
       </a>
 
       {/* Top Bar Contract: Zone 1 (Wordmark) — Zone 2 (5 single-line links) — Zone 3 (Theme Toggle + Primary CTA) */}
-      <header className="sticky top-0 z-40 bg-white/88 dark:bg-[#081624]/84 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+      <header className="sticky top-0 z-40 bg-white/96 dark:bg-[#081624]/95 border-b border-slate-200/90 dark:border-slate-800/90">
         <div className="max-w-[1180px] mx-auto px-6 h-[72px] flex items-center justify-between gap-8">
           <a
             href="/"
@@ -243,8 +277,87 @@ export function Layout({
         {children}
       </main>
 
-      <footer className="relative z-10 bg-[#091a2b]/92 dark:bg-[#050e17]/88 text-slate-300 pt-16 pb-10 border-t border-slate-800/80">
+      <footer className="relative z-10 bg-[#091a2b]/92 dark:bg-[#050e17]/88 text-slate-300 pt-14 pb-10 border-t border-slate-800/80">
         <div className="max-w-[1180px] mx-auto px-6">
+          {/* Newsletter Signup Bar */}
+          <div className="bg-[#0f2942]/70 dark:bg-[#081624]/85 border border-white/10 rounded-2xl p-6 md:p-7 mb-12 grid grid-cols-1 lg:grid-cols-[1fr_1.05fr] gap-6 items-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#5eead4] mb-1">
+                Updates &amp; Insights
+              </p>
+              <h2 className="font-display text-lg md:text-xl font-bold text-white tracking-tight">
+                Stay updated on what we’re building.
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Occasional product notes and engineering updates from {CONTACT_INFO.shortName}.
+              </p>
+            </div>
+
+            <div>
+              <form
+                onSubmit={handleNewsletterSubmit}
+                noValidate
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+              >
+                <label htmlFor="footer-newsletter-email" className="sr-only">
+                  Email address for Muklein updates
+                </label>
+                <input
+                  id="footer-newsletter-email"
+                  type="email"
+                  name="newsletter-email"
+                  autoComplete="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="Enter your email address"
+                  className="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg bg-[#07131f]/85 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:border-[#14b8a6]"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#14b8a6] text-[#042f2e] text-sm font-bold hover:bg-[#2dd4bf] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  <span>Subscribe</span>
+                </button>
+              </form>
+
+              {newsletterError && (
+                <div
+                  role="alert"
+                  className="mt-2.5 flex items-center gap-1.5 text-xs text-red-300 font-medium"
+                >
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{newsletterError}</span>
+                </div>
+              )}
+
+              {subscribedEmail && (
+                <div
+                  role="status"
+                  className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5eead4] font-medium"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Subscribed ({subscribedEmail}) for upcoming Muklein updates.
+                    </span>
+                  </span>
+                  <a
+                    href={`${CONTACT_INFO.emailHref}?subject=${encodeURIComponent(
+                      'Newsletter subscription'
+                    )}&body=${encodeURIComponent(
+                      `Please add ${subscribedEmail} to Muklein Digital Labs updates.`
+                    )}`}
+                    className="underline text-white hover:text-[#5eead4]"
+                  >
+                    Also notify inbox
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
             <div>
               <div className="flex items-center gap-2.5 text-white font-display font-extrabold text-lg mb-3">
@@ -339,15 +452,6 @@ export function Layout({
                     className="hover:text-white transition-colors"
                   >
                     Terms of Use
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/debug-report"
-                    onClick={(e) => handleNavClick(e, 'debug-report')}
-                    className="text-[#5eead4] hover:text-white transition-colors font-medium"
-                  >
-                    Site Debug Report
                   </a>
                 </li>
               </ul>

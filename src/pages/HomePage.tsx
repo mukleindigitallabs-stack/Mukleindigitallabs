@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUpRight, Check, Mail, MessageCircle, Phone } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Box,
+  Check,
+  Film,
+  Mail,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
 import {
   CONTACT_INFO,
   PROCESS_STEPS,
@@ -7,6 +16,7 @@ import {
   RouteKey,
   SERVICES,
   STUDIO_STAGES,
+  STUDIO_VIDEOS,
 } from '../data/siteContent';
 import { BrandMark } from '../components/BrandMark';
 import {
@@ -14,6 +24,10 @@ import {
   ServiceIcon,
   WhatsAppCtaBanner,
 } from '../components/SharedBlocks';
+import {
+  StudioReelSection,
+  StudioVideoFrame,
+} from '../components/StudioVideoShowcase';
 import {
   CameraPresetKey,
   MukleinSceneCanvas,
@@ -28,6 +42,7 @@ interface HomePageProps {
 export function HomePage({ theme, onNavigate }: HomePageProps) {
   const [activeStageId, setActiveStageId] = useState<CameraPresetKey>('plan');
   const [activeStepNum, setActiveStepNum] = useState<string>('01');
+  const [heroMediaMode, setHeroMediaMode] = useState<'3d' | 'video'>('3d');
 
   const activeStage =
     STUDIO_STAGES.find((stage) => stage.id === activeStageId) ?? STUDIO_STAGES[0];
@@ -120,13 +135,78 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
             </div>
           </div>
 
-          {/* Real-Time Three.js WebGL Architecture Viewport */}
-          <MukleinSceneCanvas
-            theme={theme}
-            activePreset={activeStageId}
-            onPresetChange={setActiveStageId}
-            onExploreServices={() => onNavigate('services')}
-          />
+          {/* Right Column: Interactive Three.js WebGL Viewport & Hero Studio Film */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div
+                role="tablist"
+                aria-label="Hero media view"
+                className="inline-flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#0d2033] border border-slate-200 dark:border-slate-800 shadow-sm"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroMediaMode === '3d'}
+                  onClick={() => setHeroMediaMode('3d')}
+                  className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    heroMediaMode === '3d'
+                      ? 'bg-[#0f2942] dark:bg-[#14b8a6] text-white dark:text-[#042f2e]'
+                      : 'text-[#475569] dark:text-slate-300 hover:text-[#0f2942] dark:hover:text-white'
+                  }`}
+                >
+                  <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Interactive 3D</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroMediaMode === 'video'}
+                  onClick={() => setHeroMediaMode('video')}
+                  className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    heroMediaMode === 'video'
+                      ? 'bg-[#0f2942] dark:bg-[#14b8a6] text-white dark:text-[#042f2e]'
+                      : 'text-[#475569] dark:text-slate-300 hover:text-[#0f2942] dark:hover:text-white'
+                  }`}
+                >
+                  <Film className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Studio Film</span>
+                </button>
+              </div>
+              <span className="text-[11px] font-semibold text-[#475569] dark:text-slate-300 hidden sm:inline">
+                {heroMediaMode === '3d'
+                  ? 'Real-time WebGL architecture'
+                  : 'Muklein workspace assembly'}
+              </span>
+            </div>
+
+            <div className="relative w-full h-[480px] sm:h-[520px] lg:h-[560px]">
+              <div
+                className={`absolute inset-0 transition-opacity duration-200 ${
+                  heroMediaMode === '3d'
+                    ? 'opacity-100 pointer-events-auto z-10'
+                    : 'opacity-0 pointer-events-none z-0'
+                }`}
+                aria-hidden={heroMediaMode !== '3d'}
+              >
+                <MukleinSceneCanvas
+                  theme={theme}
+                  active={heroMediaMode === '3d'}
+                  activePreset={activeStageId}
+                  onPresetChange={setActiveStageId}
+                  onExploreServices={() => onNavigate('services')}
+                />
+              </div>
+
+              {heroMediaMode === 'video' && (
+                <div className="absolute inset-0 z-20">
+                  <StudioVideoFrame
+                    video={STUDIO_VIDEOS[3]}
+                    className="w-full h-full shadow-sm"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -339,6 +419,9 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {/* 4B. Studio Video Showcase (All 4 MP4 Engineering Reels) */}
+      <StudioReelSection />
 
       {/* 5. Selected Work */}
       <section className="py-16 lg:py-24 bg-white/78 dark:bg-[#07131f]/70">
