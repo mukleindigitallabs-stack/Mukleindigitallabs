@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Code2,
   LayoutGrid,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import {
   CONTACT_INFO,
+  FounderItem,
   ProjectItem,
   RouteKey,
   ServiceItem,
@@ -206,3 +207,58 @@ export function WhatsAppCtaBanner({
     </div>
   );
 }
+
+export function FounderCard({
+  founder,
+  compact = false,
+}: {
+  founder: FounderItem;
+  compact?: boolean;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  return (
+    <article className="bg-white dark:bg-[#0d2033] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center gap-5 transition-colors duration-200 hover:border-slate-300 dark:hover:border-slate-700">
+      <div
+        className={`${
+          compact ? 'w-20 h-20 sm:w-24 sm:h-24' : 'w-24 h-24 sm:w-28 sm:h-28'
+        } rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-100 shrink-0`}
+      >
+        {!imageFailed && founder.imageSrc ? (
+          <img
+            src={founder.imageSrc}
+            alt={founder.imageAlt}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+            className="w-full h-full object-cover object-top"
+          />
+        ) : (
+          <div
+            className="w-full h-full bg-[#0f2942] dark:bg-[#14b8a6] text-white dark:text-[#042f2e] font-display font-extrabold text-xl flex items-center justify-center"
+            aria-hidden="true"
+          >
+            {founder.initials}
+          </div>
+        )}
+      </div>
+
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-[#0f766e] dark:text-[#5eead4] mb-1">
+          <span>{founder.role}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[#64748b] dark:text-slate-400 font-medium">
+            {founder.focus}
+          </span>
+        </div>
+        <h3 className="font-display text-lg md:text-xl font-bold text-[#0f2942] dark:text-white tracking-tight">
+          {founder.name}
+        </h3>
+        <p className="mt-1.5 text-sm text-[#475569] dark:text-slate-300 leading-relaxed">
+          {founder.bio}
+        </p>
+      </div>
+    </article>
+  );
+}
+

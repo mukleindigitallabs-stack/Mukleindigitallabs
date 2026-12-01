@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import {
   CONTACT_INFO,
+  FOUNDERS,
   PROCESS_STEPS,
   PROJECTS,
   RouteKey,
@@ -20,6 +21,7 @@ import {
 } from '../data/siteContent';
 import { BrandMark } from '../components/BrandMark';
 import {
+  FounderCard,
   ProjectPreviewCard,
   ServiceIcon,
   WhatsAppCtaBanner,
@@ -416,6 +418,39 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4A. Founders */}
+      <section className="py-14 lg:py-16 bg-white/78 dark:bg-[#07131f]/70 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="max-w-[1180px] mx-auto px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#0f766e] dark:text-[#5eead4] mb-2">
+                Founders
+              </p>
+              <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#0f2942] dark:text-white">
+                Led by builders who ship with you.
+              </h2>
+            </div>
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('about');
+              }}
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0f766e] dark:text-[#5eead4] hover:underline whitespace-nowrap shrink-0"
+            >
+              <span>About Muklein</span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {FOUNDERS.map((founder) => (
+              <FounderCard key={founder.id} founder={founder} compact />
+            ))}
           </div>
         </div>
       </section>

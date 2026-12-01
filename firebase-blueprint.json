@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "SiteStats": {
+      "title": "SiteStats",
+      "description": "Aggregate visit and unique visitor counts across Muklein Digital Labs.",
+      "type": "object",
+      "properties": {
+        "totalViews": {
+          "type": "integer",
+          "description": "Cumulative count of tracked page visits across the website."
+        },
+        "uniqueVisitors": {
+          "type": "integer",
+          "description": "Cumulative count of unique visitor browser sessions recorded."
+        },
+        "lastVisitedPath": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Route key of the most recently recorded visit."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded visit."
+        }
+      },
+      "required": ["totalViews", "uniqueVisitors", "lastVisitedPath", "updatedAt"]
+    },
+    "PageStats": {
+      "title": "PageStats",
+      "description": "Per-page visit counter for an allowlisted Muklein website route.",
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Route key matching the document ID."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Human-readable page title."
+        },
+        "views": {
+          "type": "integer",
+          "description": "Cumulative number of tracked visits to this page."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest visit to this page."
+        }
+      },
+      "required": ["route", "label", "views", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/site_stats/{statId}": {
+      "schema": { "$ref": "#/entities/SiteStats" },
+      "description": "Singleton global visit counter stored at /site_stats/global."
+    },
+    "/page_stats/{pageKey}": {
+      "schema": { "$ref": "#/entities/PageStats" },
+      "description": "Per-route page visit counter for allowlisted public routes."
+    }
+  }
+}

@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRouteKey(key) {
+      return key in [
+        'home',
+        'services',
+        'work',
+        'process',
+        'about',
+        'insights',
+        'faqs',
+        'contact',
+        'privacy',
+        'terms'
+      ];
+    }
+
+    function isValidSiteStats(data) {
+      return data.keys().hasAll(['totalViews', 'uniqueVisitors', 'lastVisitedPath', 'updatedAt'])
+        && data.keys().hasOnly(['totalViews', 'uniqueVisitors', 'lastVisitedPath', 'updatedAt'])
+        && data.totalViews is int
+        && data.totalViews >= 1
+        && data.totalViews <= 100000000
+        && data.uniqueVisitors is int
+        && data.uniqueVisitors >= 0
+        && data.uniqueVisitors <= data.totalViews
+        && data.lastVisitedPath is string
+        && data.lastVisitedPath.size() >= 1
+        && data.lastVisitedPath.size() <= 32
+        && isValidRouteKey(data.lastVisitedPath)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPageStats(data, pageKey) {
+      return data.keys().hasAll(['route', 'label', 'views', 'updatedAt'])
+        && data.keys().hasOnly(['route', 'label', 'views', 'updatedAt'])
+        && data.route is string
+        && data.route.size() >= 1
+        && data.route.size() <= 32
+        && data.route == pageKey
+        && isValidRouteKey(data.route)
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 64
+        && data.views is int
+        && data.views >= 1
+        && data.views <= 100000000
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Startup connection check document
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // Singleton global visit statistics (/site_stats/global)
+    match /site_stats/{statId} {
+      allow get: if isValidId(statId) && statId == 'global';
+      allow list: if false;
+      allow create: if isValidId(statId)
+        && statId == 'global'
+        && isValidSiteStats(incoming())
+        && incoming().totalViews == 1
+        && incoming().uniqueVisitors >= 0
+        && incoming().uniqueVisitors <= 1;
+      allow update: if isValidId(statId)
+        && statId == 'global'
+        && isValidSiteStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['totalViews', 'uniqueVisitors', 'lastVisitedPath', 'updatedAt'])
+        && incoming().totalViews == existing().totalViews + 1
+        && incoming().uniqueVisitors >= existing().uniqueVisitors
+        && incoming().uniqueVisitors <= existing().uniqueVisitors + 1;
+      allow delete: if false;
+    }
+
+    // Per-page visit statistics (/page_stats/{pageKey})
+    match /page_stats/{pageKey} {
+      allow get: if isValidId(pageKey) && isValidRouteKey(pageKey);
+      allow list: if false;
+      allow create: if isValidId(pageKey)
+        && isValidRouteKey(pageKey)
+        && isValidPageStats(incoming(), pageKey)
+        && incoming().views == 1;
+      allow update: if isValidId(pageKey)
+        && isValidRouteKey(pageKey)
+        && isValidPageStats(incoming(), pageKey)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+        && incoming().route == existing().route
+        && incoming().label == existing().label
+        && incoming().views == existing().views + 1;
+      allow delete: if false;
+    }
+  }
+}

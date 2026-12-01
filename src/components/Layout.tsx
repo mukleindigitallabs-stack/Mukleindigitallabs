@@ -16,12 +16,14 @@ import { SiteBackdrop } from './SiteBackdrop';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { CONTACT_INFO, RouteKey } from '../data/siteContent';
 import { ThemeMode } from '../three/MukleinSceneCanvas';
+import { VisitStatsState } from '../hooks/useVisitTracker';
 
 interface LayoutProps {
   currentRoute: RouteKey;
   theme: ThemeMode;
   onToggleTheme: () => void;
-  onNavigate: (route: RouteKey) => void;
+  onNavigate: (route: RouteKey, anchorId?: string) => void;
+  visitStats: VisitStatsState;
   children: React.ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function Layout({
   theme,
   onToggleTheme,
   onNavigate,
+  visitStats,
   children,
 }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -499,11 +502,42 @@ export function Layout({
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-400">
             <span>
               &copy; {new Date().getFullYear()} {CONTACT_INFO.company}. All rights reserved.
             </span>
-            <span>{CONTACT_INFO.location}</span>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
+              <span>
+                Visits:{' '}
+                <strong className="text-slate-200 font-semibold">
+                  {visitStats.loading
+                    ? '—'
+                    : (visitStats.totalViews ?? 0).toLocaleString()}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Visitors:{' '}
+                <strong className="text-slate-200 font-semibold">
+                  {visitStats.loading
+                    ? '—'
+                    : (visitStats.uniqueVisitors ?? 0).toLocaleString()}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/insights#visit-analytics"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('insights', 'visit-analytics');
+                }}
+                className="text-[#5eead4] hover:text-white font-semibold transition-colors"
+              >
+                Visit analytics
+              </a>
+              <span aria-hidden="true">·</span>
+              <span>{CONTACT_INFO.location}</span>
+            </div>
           </div>
         </div>
       </footer>

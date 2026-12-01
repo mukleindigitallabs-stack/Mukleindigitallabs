@@ -21,12 +21,15 @@ import {
 } from '../data/siteContent';
 import { BrandMark } from '../components/BrandMark';
 import {
+  FounderCard,
   PageHero,
   ProjectPreviewCard,
   ServiceIcon,
   WhatsAppCtaBanner,
 } from '../components/SharedBlocks';
 import { StudioVideoFrame } from '../components/StudioVideoShowcase';
+import { VisitAnalyticsPanel } from '../components/VisitAnalyticsPanel';
+import { VisitStatsState } from '../hooks/useVisitTracker';
 
 interface NavProps {
   onNavigate: (route: RouteKey) => void;
@@ -405,31 +408,13 @@ export function AboutPage({ onNavigate }: NavProps) {
               </h2>
             </div>
             <p className="text-sm text-[#475569] dark:text-slate-300">
-              Founder photos and biographies can be added when they are ready.
+              Leadership shaping practical software and digital systems in Uganda and beyond.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {FOUNDERS.map((founder) => (
-              <article
-                key={founder.name}
-                className="bg-white dark:bg-[#0d2033] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex items-center gap-4"
-              >
-                <div
-                  className="w-14 h-14 rounded-xl bg-[#0f2942] dark:bg-[#14b8a6] text-white dark:text-[#042f2e] font-display font-extrabold text-lg flex items-center justify-center shrink-0"
-                  aria-hidden="true"
-                >
-                  {founder.initials}
-                </div>
-                <div>
-                  <h3 className="font-display text-lg font-bold text-[#0f2942] dark:text-white">
-                    {founder.name}
-                  </h3>
-                  <p className="text-sm text-[#475569] dark:text-slate-300">
-                    {founder.role}
-                  </p>
-                </div>
-              </article>
+              <FounderCard key={founder.id} founder={founder} />
             ))}
           </div>
         </div>
@@ -448,7 +433,10 @@ export function AboutPage({ onNavigate }: NavProps) {
   );
 }
 
-export function InsightsPage({ onNavigate }: NavProps) {
+export function InsightsPage({
+  onNavigate,
+  visitStats,
+}: NavProps & { visitStats: VisitStatsState }) {
   return (
     <>
       <PageHero
@@ -495,6 +483,10 @@ export function InsightsPage({ onNavigate }: NavProps) {
                 </p>
               </article>
             ))}
+          </div>
+
+          <div className="mt-12">
+            <VisitAnalyticsPanel stats={visitStats} onNavigate={onNavigate} />
           </div>
         </div>
       </section>
@@ -991,10 +983,10 @@ export function PrivacyPage({ onNavigate }: NavProps) {
 
           <div>
             <h2 className="font-display text-xl font-bold text-[#0f2942] dark:text-white mb-2">
-              3. Cookies and analytics
+              3. Cookies and visit analytics
             </h2>
             <p>
-              No analytics or advertising tracker is included in the supplied website source. The website&apos;s hosting provider may process technical information such as connection logs for security and service delivery. Confirm the actual hosting provider&apos;s logging and cookie practices before publication.
+              This website records anonymous aggregate visit counts and per-page view totals in its database so the team can understand overall site traffic without advertising cookies or personal tracking profiles. A local browser storage flag is used solely to distinguish repeat page views from initial browser visits. The website&apos;s hosting provider may also process technical information such as connection logs for security and service delivery.
             </p>
           </div>
 

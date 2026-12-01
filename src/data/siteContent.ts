@@ -375,9 +375,38 @@ export const PROCESS_STEPS: ProcessStep[] = [
   },
 ];
 
-export const FOUNDERS = [
-  { initials: 'KK', name: 'Kaggwa Kevin', role: 'Founder' },
-  { initials: 'MD', name: 'Mukula David', role: 'Founder' },
+export interface FounderItem {
+  id: string;
+  initials: string;
+  name: string;
+  role: string;
+  focus: string;
+  bio: string;
+  imageSrc: string;
+  imageAlt: string;
+}
+
+export const FOUNDERS: FounderItem[] = [
+  {
+    id: 'kaggwa-kevin',
+    initials: 'KK',
+    name: 'Kaggwa Kevin',
+    role: 'Founder',
+    focus: 'Software Engineering & Product Design',
+    bio: 'Leads custom software development, web and mobile product architecture, and direct client technical planning at Muklein Digital Labs.',
+    imageSrc: '/assets/aistudio/Professional_Passport_Portrait_23bfc09e.png',
+    imageAlt: 'Portrait of Kaggwa Kevin, Founder at Muklein Digital Labs',
+  },
+  {
+    id: 'mukula-david',
+    initials: 'MD',
+    name: 'Mukula David',
+    role: 'Founder',
+    focus: 'Business Systems, Automation & Cloud',
+    bio: 'Leads business systems engineering, practical AI workflow automation, and dependable cloud infrastructure delivery.',
+    imageSrc: '/assets/aistudio/Clean_Studio_Portrait_with_Layered_Necklaces_364cd265.png',
+    imageAlt: 'Portrait of Mukula David, Founder at Muklein Digital Labs',
+  },
 ];
 
 export const PLANNED_INSIGHTS = [

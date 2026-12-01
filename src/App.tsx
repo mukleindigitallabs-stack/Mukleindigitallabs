@@ -20,6 +20,7 @@ import {
   WorkPage,
 } from './pages/InnerPages';
 import { ThemeMode } from './three/MukleinSceneCanvas';
+import { useVisitTracker } from './hooks/useVisitTracker';
 
 function getInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
@@ -33,6 +34,7 @@ export default function App() {
     resolveRouteFromPath(window.location.pathname)
   );
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const visitStats = useVisitTracker(route);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -70,13 +72,27 @@ export default function App() {
     }
   }, [route]);
 
-  const navigate = (nextRoute: RouteKey) => {
-    const targetPath = ROUTES[nextRoute]?.path ?? '/';
-    if (window.location.pathname !== targetPath) {
-      window.history.pushState({}, '', targetPath);
+  const navigate = (nextRoute: RouteKey, anchorId?: string) => {
+    const basePath = ROUTES[nextRoute]?.path ?? '/';
+    const targetUrl = anchorId ? `${basePath}#${anchorId}` : basePath;
+    if (window.location.pathname + window.location.hash !== targetUrl) {
+      window.history.pushState({}, '', targetUrl);
     }
     setRoute(nextRoute);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (anchorId) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(anchorId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }
+        });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   };
 
   const renderPage = () => {
@@ -92,7 +108,7 @@ export default function App() {
       case 'about':
         return <AboutPage onNavigate={navigate} />;
       case 'insights':
-        return <InsightsPage onNavigate={navigate} />;
+        return <InsightsPage onNavigate={navigate} visitStats={visitStats} />;
       case 'faqs':
         return <FaqsPage onNavigate={navigate} />;
       case 'contact':
@@ -114,6 +130,7 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         onNavigate={navigate}
+        visitStats={visitStats}
       >
         {renderPage()}
       </Layout>
